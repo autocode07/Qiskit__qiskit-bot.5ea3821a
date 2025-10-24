@@ -171,20 +171,20 @@ def _generate_changelog(repo, log_string, categories, show_missing=False):
     for line in git_log.splitlines():
         pieces = line.split(' ')
         if 'tag:' in line:
-            summary = ' '.join(pieces[3:])
-            match = pr_regex.match(summary)
-            if match:
-                pr = match[1][1:]
-            else:
-                continue
-        else:
             summary = ' '.join(pieces[1:])
             match = pr_regex.match(summary)
             if match:
                 if match[1][1:]:
-                    pr = match[1][1:]
-                else:
                     continue
+                else:
+                    pr = match[1][1:]
+            else:
+                continue
+        else:
+            summary = ' '.join(pieces[3:])
+            match = pr_regex.match(summary)
+            if match:
+                pr = match[1][1:]
             else:
                 continue
         git_summaries.append((summary, pr))
