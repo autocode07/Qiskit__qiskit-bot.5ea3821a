@@ -104,15 +104,15 @@ def bump_meta(meta_repo, repo, version_number):
                 new_version_pieces = new_meta_version.split('.')
                 if old_version != new_meta_version and \
                         old_version_pieces[1] <= new_version_pieces[1]:
+                    LOG.debug('Not bumping meta version %s it is the same or '
+                              'less than %s' % (old_version, new_meta_version))
+                    buf.write(line)
+                else:
                     LOG.debug('Bumping meta version %s to %s' % (
                               old_version, new_meta_version))
                     out_line = line.replace('version="%s"' % old_version,
                                             'version="%s"' % new_meta_version)
                     buf.write(out_line)
-                else:
-                    LOG.debug('Not bumping meta version %s it is the same or '
-                              'less than %s' % (old_version, new_meta_version))
-                    buf.write(line)
             else:
                 buf.write(line)
 
@@ -153,12 +153,12 @@ def bump_meta(meta_repo, repo, version_number):
     git.push_ref_to_github(meta_repo, 'bump_meta')
     branch_name = meta_repo.repo_config.get('default_branch', 'master')
     if not bump_pr:
-        meta_repo.gh_repo.create_pull(title, base=branch_name,
-                                      head='bump_meta', body=body)
-    else:
         old_body = bump_pr.body
         new_body = old_body + '\n' + requirements_str
         bump_pr.edit(body=new_body)
+    else:
+        meta_repo.gh_repo.create_pull(title, base=branch_name,
+                                      head='bump_meta', body=body)
 
 
 def _generate_changelog(repo, log_string, categories, show_missing=False):
