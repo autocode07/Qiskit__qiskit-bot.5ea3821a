@@ -53,9 +53,6 @@ def load_config(path):
     with open(path, 'r') as fd:
         raw_config = yaml.safe_load(fd.read())
     config = schema(raw_config)
-    if 'repos' in config:
-        LOG.info('Loaded config\nRepos: %s' % ','.join(
-            [x['name'] for x in raw_config['repos']]))
     if 'meta_repo' in config:
         LOG.info('meta_repo: %s' % config['meta_repo'])
     return config
