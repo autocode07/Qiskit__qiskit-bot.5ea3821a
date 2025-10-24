@@ -222,7 +222,7 @@ def _generate_changelog(repo, log_string, categories, show_missing=False):
             changelog += ('\n')
             changelog += '## Missing changelog entry\n'
             for entry in missing_list:
-                changelog += '-   %s\n' % entry
+                changelog += entry % '-   %s\n'
     return changelog
 
 
