@@ -257,39 +257,13 @@ def _get_log_string(version_number_pieces):
 
 def finish_release(version_number, repo, conf, meta_repo):
     """Do the post tag release processes."""
-    working_dir = conf.get('working_dir')
-    lock_dir = os.path.join(working_dir, 'lock')
-    repo_config = repo.repo_config
     version_number_pieces = version_number.split('.')
-    branch_number = '.'.join(version_number_pieces[:2])
-
-    with fasteners.InterProcessLock(os.path.join(lock_dir, repo.name)):
-        # Pull latest default_branch
-        git.checkout_default_branch(repo, pull=True)
-        if repo_config.get('branch_on_release'):
-            branch_name = 'stable/%s' % branch_number
-            repo_branches = [x.name for x in repo.gh_repo.get_branches()]
-            if int(version_number_pieces[2]) == 0 and \
-                    branch_name not in repo_branches:
-                git.checkout_default_branch(repo, pull=True)
-                git.create_branch(branch_name, version_number, repo, push=True)
-
-    def _changelog_process():
-        with fasteners.InterProcessLock(os.path.join(lock_dir, repo.name)):
-            git.checkout_default_branch(repo, pull=True)
-            log_string = _get_log_string(version_number_pieces)
-            categories = repo.get_local_config().get(
-                'categories', config.default_changelog_categories)
-            create_github_release(repo, log_string, version_number,
-                                  categories)
-            git.checkout_default_branch(repo, pull=True)
-
-    multiprocessing.Process(target=_changelog_process).start()
-
-    def _meta_process():
-        with fasteners.InterProcessLock(os.path.join(lock_dir,
-                                                     meta_repo.name)):
-            bump_meta(meta_repo, repo, version_number)
-            git.checkout_default_branch(meta_repo, pull=True)
-
-    multiprocessing.Process(target=_meta_process).start()
+    log_string = _get_log_string(version_number_pieces)
+    
+    # Create GitHub release with changelog
+    categories = conf.get('changelog_categories', {})
+    create_github_release(repo, log_string, version_number, categories)
+    
+    # Bump meta repo if provided
+    if meta_repo:
+        bump_meta(meta_repo, repo, version_number)
